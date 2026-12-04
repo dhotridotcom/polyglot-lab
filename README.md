@@ -15,27 +15,46 @@ or your system packages. Delete `.pixi/` and it's gone.
 
 JupyterLab 4.6.7, Jupyter Server 2.21. Disk: ~3.3 GB env + ~0.6 GB pixi cache.
 
-## Install (WSL2 Ubuntu)
+## Install (WSL2 Ubuntu, or any linux-64 box)
+
+The repo is private on GitHub: [dhotridotcom/polyglot-lab](https://github.com/dhotridotcom/polyglot-lab).
 
 ```bash
-# 1. pixi (once)
-curl -fsSL https://pixi.sh/install.sh | sh        # then open a new shell
+# 1. pixi (once per machine), then open a new shell
+curl -fsSL https://pixi.sh/install.sh | sh
 
-# 2. put this folder on the Linux filesystem (NOT /mnt/c: 10-50x slower file I/O)
-cp -r /mnt/c/<where you saved it>/polyglot-lab ~/polyglot-lab
+# 2. clone onto the Linux filesystem (NOT /mnt/c: file I/O there is 10-50x slower)
+git clone git@github.com:dhotridotcom/polyglot-lab.git ~/polyglot-lab
 cd ~/polyglot-lab
 
-# 3. build the env from pixi.lock and register the kernels
+# 3. build the env from pixi.lock (~3.3 GB, a few minutes the first time)
 pixi install
-pixi run kernels          # lists all 12 kernelspecs
 
-# 4. optional: run every sample notebook headlessly (first Rust build takes ~20 s)
-pixi run test
+# 4. optional checks
+pixi run kernels          # lists all 12 kernelspecs
+pixi run test             # runs every sample notebook headlessly (first Rust build ~20 s)
 ```
 
-Prerequisites already on your machine: `g++`/`clang++` (used by `%%cpp`, and `cc` is the linker
-rustc calls for evcxr). Nothing else is needed: Java, Rust, Deno and Clang for xeus-cpp all come
-from conda-forge.
+Kernels are registered automatically the first time you run `pixi run lab` (or `pixi run kernels`),
+so there is no separate setup step. Nothing outside the clone is modified except pixi's package
+cache and `~/.cache/cppmagic`.
+
+Prerequisites already on your machine: `git`, and `g++`/`clang++` (used by `%%cpp`, and `cc` is the
+linker rustc calls for evcxr). Java, Rust, Deno and the Clang used by xeus-cpp all come from conda-forge.
+
+### Updating a machine
+
+```bash
+cd ~/polyglot-lab && git pull && pixi install
+```
+
+`pixi install` syncs the env to the committed `pixi.lock`, so every machine runs identical versions.
+To upgrade versions, run `pixi update && pixi run test` on one machine, then commit and push
+`pixi.lock`; the other machines just `git pull && pixi install`.
+
+### Uninstall
+
+`rm -rf ~/polyglot-lab` (the env lives in `.pixi/` inside the clone). Optionally `pixi clean cache`.
 
 ## Run
 
@@ -105,12 +124,12 @@ edits the same file.) Check from WSL with `free -h`.
 
 | Task | Command |
 |---|---|
-| Add a Python package | `pixi add polars` (conda-forge) or `pixi add --pypi QuantLib` |
+| Add a Python package | `pixi add polars` (conda-forge) or `pixi add --pypi QuantLib`, then commit `pixi.toml` + `pixi.lock` |
 | Add a C++ lib for xeus-cpp | `pixi add eigen` (headers land in the env's `include/`, already on the kernel's `-I`) |
 | Rust crate in a notebook | `:dep rand = "0.9"` in a cell |
 | Java dependency | `%maven org.apache.commons:commons-math3:3.6.1` in a cell |
 | Deno package | `import _ from "npm:lodash";` |
-| Upgrade everything | `pixi update && pixi run test` |
+| Upgrade everything | `pixi update && pixi run test`, then commit + push `pixi.lock` |
 | Re-register kernels | `pixi run register-kernels` (also runs before every `lab`) |
 
 ## Files
