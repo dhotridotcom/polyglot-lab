@@ -1,0 +1,10 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cppmagic"
+version = "0.1.0"
+description = "%%cpp IPython cell magic: compile a cell with the system g++/clang++ at full optimisation and run it"
+requires-python = ">=3.10"
+dependencies = ["ipython>=8"]

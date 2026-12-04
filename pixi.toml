@@ -1,0 +1,39 @@
+[workspace]
+name = "polyglot-lab"
+description = "Browser JupyterLab on WSL2: Python, C++ (xeus-cpp + native %%cpp), Java (JJava), Rust (evcxr), TypeScript (Deno)"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = "3.14.*"
+jupyterlab = "4.6.*"
+ipykernel = ">=7"
+# C++ interpreter kernels (C++17 / C++20 / C++23 / C++23+OpenMP, plus C11/C17/C23) on Clang 23
+xeus-cpp = "0.11.*"
+# Java 25 LTS for the JJava kernel
+openjdk = "25.*"
+# TypeScript / JavaScript kernel
+deno = "2.*"
+# Rust toolchain + evcxr Jupyter kernel, both from conda-forge (no rustup needed)
+rust = "*"
+evcxr = "0.23.*"
+# quant basics for the Python kernel
+numpy = "*"
+scipy = "*"
+pandas = "*"
+matplotlib-base = "*"
+# headless notebook runner, used by `pixi run test`
+papermill = "*"
+
+[pypi-dependencies]
+jjava = "==1.0a8"
+cppmagic = { path = "./cppmagic", editable = true }
+
+[activation.env]
+JUPYTER_CONFIG_PATH = "$PIXI_PROJECT_ROOT/config"
+
+[tasks]
+register-kernels = "bash scripts/register-kernels.sh"
+lab = { cmd = "jupyter lab", depends-on = ["register-kernels"] }
+kernels = { cmd = "jupyter kernelspec list", depends-on = ["register-kernels"] }
+test = { cmd = "bash scripts/test-notebooks.sh", depends-on = ["register-kernels"] }
