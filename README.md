@@ -15,16 +15,33 @@ or your system packages. Delete `.pixi/` and it's gone.
 
 JupyterLab 4.6.7, Jupyter Server 2.21. Disk: ~3.3 GB env + ~0.6 GB pixi cache.
 
-## Install (WSL2 Ubuntu, or any linux-64 box)
+## Prerequisites
 
-The repo is private on GitHub: [dhotridotcom/polyglot-lab](https://github.com/dhotridotcom/polyglot-lab).
+You install these yourself, once per machine:
+
+| Need | Why | Check / install (Ubuntu) |
+|---|---|---|
+| **Linux x86-64**: WSL2 Ubuntu 22.04+ on Windows 10/11, or native Linux | the lock file targets `linux-64` (no macOS/Windows-native yet) | `wsl --install -d Ubuntu` in PowerShell |
+| **git** | to clone | `git --version` / `sudo apt install git` |
+| **pixi** | builds the whole environment | `curl -fsSL https://pixi.sh/install.sh \| sh` ([pixi.sh](https://pixi.sh)) |
+| **g++ and/or clang++** (C++23 capable: GCC 13+ or Clang 17+) | the `%%cpp` magic compiles with your **system** compiler; `cc` is also the linker rustc uses for the Rust kernel | `g++ --version` / `sudo apt install build-essential clang` |
+| A browser | JupyterLab UI (on WSL2, your Windows browser) | |
+| ~5 GB free disk, 8 GB+ RAM | env is ~3.3 GB + ~0.6 GB package cache; each kernel uses 100 MB to 1 GB | |
+
+You do **not** need to install any of these; pixi provides them inside `.pixi/`, isolated from your
+system (an existing system Python, JDK, rustup or Deno is neither used nor touched):
+
+Python 3.14 + JupyterLab 4.6 + numpy/scipy/pandas/matplotlib, OpenJDK 25 (for JJava), Rust 1.100 +
+cargo + evcxr, Deno 2.9, and the Clang 23 / LLVM runtime that the xeus-cpp kernels use.
+
+## Install (WSL2 Ubuntu, or any linux-64 box)
 
 ```bash
 # 1. pixi (once per machine), then open a new shell
 curl -fsSL https://pixi.sh/install.sh | sh
 
 # 2. clone onto the Linux filesystem (NOT /mnt/c: file I/O there is 10-50x slower)
-git clone git@github.com:dhotridotcom/polyglot-lab.git ~/polyglot-lab
+git clone https://github.com/dhotridotcom/polyglot-lab.git ~/polyglot-lab
 cd ~/polyglot-lab
 
 # 3. build the env from pixi.lock (~3.3 GB, a few minutes the first time)
@@ -38,9 +55,6 @@ pixi run test             # runs every sample notebook headlessly (first Rust bu
 Kernels are registered automatically the first time you run `pixi run lab` (or `pixi run kernels`),
 so there is no separate setup step. Nothing outside the clone is modified except pixi's package
 cache and `~/.cache/cppmagic`.
-
-Prerequisites already on your machine: `git`, and `g++`/`clang++` (used by `%%cpp`, and `cc` is the
-linker rustc calls for evcxr). Java, Rust, Deno and the Clang used by xeus-cpp all come from conda-forge.
 
 ### Updating a machine
 
@@ -146,3 +160,7 @@ notebooks/                     01-python, 02-cpp-magic, 03-cpp-xeus, 04-java, 05
 
 Each sample prices the same 5y 4% annual bond at a 4.5% yield (price 97.8050, Macaulay duration
 4.6251), so the outputs should agree across languages.
+
+## License
+
+[MIT](LICENSE). Third-party kernels and packages keep their own licenses.
